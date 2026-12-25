@@ -6,7 +6,7 @@
 
 <img src="docs/images/on-the-bike.jpg" alt="MotoNav mounted on a motorcycle handlebar, showing the next turn" width="800">
 
-[Features](#features) · [How it works](#how-it-works) · [Build your own](#build-your-own) · [Limitations](#limitations) · [Video (57 s)](docs/media/demo.mp4)
+[Features](#features) · [Use it with an iPhone](#use-it-with-an-iphone) · [How it works](#how-it-works) · [Build your own](#build-your-own) · [Limitations](#limitations) · [Video (57 s)](docs/media/demo.mp4)
 
 </div>
 
@@ -43,6 +43,30 @@ An early version, filmed on the real display. The colours have changed since. Th
 
 > [!WARNING]
 > **The iPhone app has not been tested.** It has never run on a real iPhone, so expect problems. The Android app is the one used on the road.
+>
+> **Have an iPhone?** Keep an old Android phone on the motorcycle and [control it from Safari](#use-it-with-an-iphone).
+
+## Use it with an iPhone
+
+You do not need the iPhone app. Leave an old Android phone (Android 8 or later) on the motorcycle: it runs MotoNav, follows the route and talks to the display. On the iPhone you open a page in Safari, with nothing to install, and choose where to go.
+
+<div align="center">
+<img src="docs/images/iphone-page.png" alt="The control page: destination search with home, work and recent places, and the trip in progress with a stop button" width="620">
+<br><sub>The page with made-up data. The interface is in Portuguese.</sub>
+</div>
+
+```mermaid
+flowchart LR
+    iphone[iPhone<br>Safari page] -->|your hotspot| android[Old Android on the bike<br>GPS, route, MotoNav app]
+    android -->|Bluetooth LE| display[MotoNav display]
+```
+
+- **From the page** you can search for a place, paste a Google Maps or Apple Maps link, start home, work or a favourite, and end the route.
+- **The internet** comes from the iPhone hotspot, so the Android phone needs no SIM card.
+- **Calls, messages and music** on the display are those of the Android phone, not of the iPhone.
+- **To open it**, scan the QR code that the display shows.
+
+Set it up once with [these steps](android/README.md#control-it-from-an-iphone-optional). The page has a 6-digit code but no encryption, so use it only on your own hotspot or home network.
 
 ## How it works
 
@@ -76,7 +100,7 @@ flowchart LR
 
 - A **JC3636W518** board: ESP32-S3, 1.85-inch round 360 × 360 touch display, 16 MB flash, 8 MB PSRAM. The pins and the display driver are specific to this board.
 - 5 V over USB on the motorcycle, and a mount. The board is not waterproof.
-- An Android 8+ phone, or an iPhone with iOS 17+.
+- An Android 8+ phone. An old one is enough, and an iPhone can [control it](#use-it-with-an-iphone). The untested iPhone app needs iOS 17+.
 
 **1. Load the firmware.** Install the libraries listed in [firmware/README.md](firmware/README.md), then:
 

@@ -40,13 +40,28 @@ Past 40 degrees to either side, the angle shows on the board for 2 seconds. The 
 
 ## Control it from an iPhone (optional)
 
-For riders who leave an Android phone on the bike and carry an iPhone. The Android app serves a page that opens in Safari, where you pick the destination.
+For riders who leave an old Android phone on the bike and carry an iPhone. The Android app serves a page that opens in Safari, where you pick the destination. The iPhone needs no app.
 
-1. Turn on the iPhone hotspot and join it from the Android phone.
-2. In the app tap **Controlar a partir do iPhone** > **Ativar** and choose **Allow all the time** for location.
-3. On the board, swipe to the iPhone page and scan the QR code.
+**Once, at home**
 
-The page is off until you turn it on. A 6-digit code protects it, but it is **not encrypted**. Use it only on your own hotspot or home network.
+1. Turn on the iPhone hotspot (Settings > Personal Hotspot > **Allow Others to Join**) and join it from the Android phone, with automatic connection.
+2. In the Android app tap **Controlar a partir do iPhone** (control from the iPhone) > **Ativar** (turn on) and choose **Allow all the time** for location.
+3. Check that **Permitir que funcione com o ecrã desligado** no longer shows. If it does, tap it.
+4. On the board, swipe to the iPhone page and scan the QR code with the iPhone camera.
+5. If the page offers a fixed address, open it and use Share > **Add to Home Screen**. If it does not, scan the QR code on each ride, because the address can change.
+
+**On each ride**
+
+1. Turn on the motorcycle and open **Personal Hotspot** on the iPhone. Stay on that screen until the board shows the QR code.
+2. Open the page, choose the destination and tap **Iniciar navegação** (start navigation). Then put the iPhone away.
+
+**Good to know**
+
+- The board must be connected to the Android phone. If you paired it with the iPhone before, forget MotoNav in the iPhone's Bluetooth settings.
+- Calls, messages and music on the board are those of the Android phone.
+- If the Android phone restarts and has a PIN, unlock it once.
+- GPS can be weaker under the seat. The page shows whether it is ready.
+- The page is off until you turn it on. A 6-digit code protects it, but it is **not encrypted**. Use it only on your own hotspot or home network.
 
 ## Limits
 

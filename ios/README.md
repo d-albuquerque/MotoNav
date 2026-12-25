@@ -4,6 +4,8 @@ Works out the route with Apple Maps and sends it to the board. iOS 17 or later. 
 
 > [!WARNING]
 > **This app has not been tested.** It has never run on a real iPhone, so expect problems. The Android app is the one used on the road.
+>
+> You can use your iPhone without this app: keep an old Android phone on the motorcycle and [control it from Safari](../README.md#use-it-with-an-iphone).
 
 ## Get the app
 
