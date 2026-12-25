@@ -1,0 +1,35 @@
+name: Firmware
+on:
+  push:
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['firmware/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install the ESP32 core and the libraries
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp32:esp32@3.3.10 --additional-urls "$URL"
+          arduino-cli lib install --no-deps lvgl@8.4.0 ESP32_Display_Panel@0.1.4 ESP32_IO_Expander@0.0.2 \
+            NimBLE-Arduino@2.5.1 TinyGPSPlus@1.1.0
+          cp firmware/lv_conf.h "$(arduino-cli config get directories.user)/libraries/lv_conf.h"
+      - name: Compile
+        run: |
+          cp firmware/MotoGPS/config.example.h firmware/MotoGPS/config.h
+          arduino-cli compile --output-dir build \
+            --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PartitionScheme=huge_app,PSRAM=opi \
+            firmware/MotoGPS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MotoNav-firmware
+          path: build/*.bin
+          if-no-files-found: error

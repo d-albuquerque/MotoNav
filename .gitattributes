@@ -1,0 +1,6 @@
+* text=auto
+*.gif binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+firmware/MotoGPS/fonts_latin.c linguist-generated

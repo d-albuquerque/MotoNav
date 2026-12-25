@@ -1,0 +1,21 @@
+# Personal settings (can hold a Wi-Fi password)
+firmware/MotoGPS/config.h
+
+# Build output
+build/
+.gradle/
+local.properties
+*.apk
+*.ipa
+*.jks
+*.keystore
+Payload/
+ios/*.xcodeproj
+ios/Info.plist
+
+# Editors and systems
+.idea/
+.vscode/
+*.iml
+xcuserdata/
+.DS_Store

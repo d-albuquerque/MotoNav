@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MotoNav">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#121214">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>MotoNav</title>
+<style>
+:root { --bg: #121214; --card: #1f1f23; --line: #34343a; --text: #f4f1e6; --dim: #a9a596; --gold: #fecc14; --bad: #ff6b5e; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; background: var(--bg); color: var(--text); font: 17px/1.35 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 560px; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px); }
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; border-radius: 14px; background: var(--card); min-height: 52px; padding: 10px 16px; cursor: pointer; touch-action: manipulation; }
+button:active { opacity: .65; }
+button:disabled { opacity: .45; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.main { background: var(--gold); color: #17140a; font-weight: 650; width: 100%; min-height: 60px; font-size: 19px; }
+.quiet { background: none; color: var(--gold); }
+header { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); font-size: 14px; margin-bottom: 14px; }
+header b { color: var(--text); font-weight: 600; }
+.off { color: var(--bad); }
+.note { background: #3a1f1c; color: #ffd9d4; border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; }
+.info { background: var(--card); color: var(--dim); border-radius: 14px; padding: 12px 14px; margin: 18px 0 0; font-size: 15px; }
+.info a { color: var(--gold); }
+input[type=search], input[type=text] { width: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 0 16px; -webkit-appearance: none; appearance: none; }
+input::placeholder { color: var(--dim); }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 6px; }
+.quick button { min-height: 84px; text-align: left; font-size: 20px; font-weight: 650; color: var(--gold); }
+.quick small { display: block; color: var(--dim); font-size: 14px; font-weight: 400; }
+h2 { font-size: 14px; font-weight: 600; color: var(--dim); margin: 20px 0 4px; }
+.list button { display: block; width: 100%; text-align: left; background: none; border-radius: 0; border-bottom: 1px solid var(--line); padding: 12px 2px; }
+.list small { display: block; color: var(--dim); font-size: 14px; }
+.sheet h1, .nav h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 4px; overflow-wrap: anywhere; }
+.sheet p, .nav p { color: var(--dim); margin: 0 0 18px; }
+label { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); }
+input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--gold); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.sheet .main { margin-top: 18px; }
+.big { font-size: 60px; font-weight: 700; color: var(--gold); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0; }
+.stats div { background: var(--card); border-radius: 14px; padding: 12px; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stats small { display: block; color: var(--dim); font-size: 13px; font-weight: 400; }
+.stop { background: #54231e; color: #ffd9d4; width: 100%; min-height: 60px; font-weight: 650; }
+.code { font-size: 30px !important; letter-spacing: .3em; text-align: center; margin: 14px 0; }
+</style>
+</head>
+<body>
+<header id="top" hidden><span id="link"></span><span id="gps"></span></header>
+<p class="note" id="note" role="alert" hidden></p>
+
+<form id="login" hidden>
+  <h1>MotoNav</h1>
+  <p>Escreve o código que aparece na página iPhone da placa.</p>
+  <input class="code" id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Código">
+  <button class="main">Entrar</button>
+</form>
+
+<main id="pick" hidden>
+  <input id="q" type="search" placeholder="Morada, sítio ou ligação do Maps" aria-label="Para onde vamos?" autocomplete="off" autocorrect="off" enterkeyhint="search">
+  <div class="quick" id="quick"><button id="home"></button><button id="work"></button></div>
+  <h2 id="title"></h2>
+  <div class="list" id="list"></div>
+  <p class="info" id="tip" hidden></p>
+</main>
+
+<section class="sheet" id="sheet" hidden>
+  <button class="quiet" id="back" style="padding-left:0">‹ Voltar</button>
+  <h1 id="name"></h1>
+  <p id="detail"></p>
+  <label>Evitar autoestradas <input type="checkbox" id="highways"></label>
+  <label>Evitar portagens <input type="checkbox" id="tolls"></label>
+  <button class="main" id="go">Iniciar navegação</button>
+  <div class="row"><button id="asHome">Usar como casa</button><button id="asWork">Usar como trabalho</button></div>
+  <button id="star" style="width:100%"></button>
+</section>
+
+<section class="nav" id="nav" hidden>
+  <h1 id="to"></h1>
+  <p id="what"></p>
+  <div class="big" id="dist"></div>
+  <div class="stats" id="stats">
+    <div><span id="eta"></span><small>chegada</small></div>
+    <div><span id="left"></span><small>falta</small></div>
+    <div><span id="km"></span><small>distância</small></div>
+  </div>
+  <button class="stop" id="stop">Terminar</button>
+</section>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+let code = (location.hash.match(/^#(\d{6})$/) || [])[1] || store.get('code') || '';
+let view = '', chosen = null, places = null, busy = false, fails = 0, timer = 0, asked = 0, local = '';
+
+async function api(path, body) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 35000);
+  let r;
+  try {
+    r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { 'X-Code': code }, body: body && JSON.stringify(body), signal: c.signal, cache: 'no-store' });
+  } catch { throw new Error('Sem ligação ao Android. Confirma o hotspot e que a mota está ligada.'); } finally { clearTimeout(t); }
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return j;
+  const e = new Error(j.error || 'O Android não respondeu como esperado.');
+  e.status = r.status;
+  throw e;
+}
+
+function show(v) {
+  if (v === view) return;
+  view = v;
+  for (const id of ['login', 'pick', 'sheet', 'nav']) $(id).hidden = id !== v;
+  $('top').hidden = v === 'login';
+  scrollTo(0, 0);
+}
+function note(text) { $('note').textContent = text || ''; $('note').hidden = !text; }
+function fail(e) {
+  if (e.status === 401) { store.set('code', ''); if (view === 'login' || code) note(code ? 'Código errado.' : ''); code = ''; show('login'); return; }
+  local = e.message;
+  note(local);
+}
+
+const far = m => m < 995 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 9950 ? 1 : 0).replace('.', ',') + ' km';
+const time = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; };
+const same = (a, b) => a && b && a.n === b.n && Math.abs(a.a - b.a) < 1e-4 && Math.abs(a.o - b.o) < 1e-4;
+
+function two(b, big, small) {
+  b.textContent = big;
+  if (small) { const s = document.createElement('small'); s.textContent = small; b.append(s); }
+}
+function rows(title, list) {
+  $('title').textContent = title;
+  $('list').replaceChildren(...list.map(p => {
+    const b = document.createElement('button');
+    two(b, (places && places.favorites.some(f => same(f, p)) ? '★ ' : '') + p.n, p.d);
+    b.onclick = () => open(p);
+    return b;
+  }));
+}
+function lists() {
+  const l = places.favorites.concat(places.recents);
+  two($('home'), 'Casa', places.home ? places.home.n : 'Por definir');
+  two($('work'), 'Trabalho', places.work ? places.work.n : 'Por definir');
+  $('quick').hidden = false;
+  rows(l.length ? 'Favoritos e recentes' : '', l);
+}
+async function load() { places = await api('places'); if (!$('q').value.trim()) lists(); }
+
+function open(p) {
+  chosen = p;
+  note(local = '');
+  $('name').textContent = p.n;
+  $('detail').textContent = p.d || '';
+  $('highways').checked = places.highways;
+  $('tolls').checked = places.tolls;
+  star();
+  show('sheet');
+}
+const starred = () => places.favorites.some(f => same(f, chosen));
+function star() { $('star').textContent = starred() ? 'Tirar dos favoritos' : 'Guardar nos favoritos'; }
+
+// ---- pesquisa ----
+// ligacao do Apple Maps: as coordenadas vem no proprio endereco
+function apple(text) {
+  const m = text.match(/https?:\/\/maps\.apple\.com\/\S+/);
+  if (!m) return null;
+  const q = new URL(m[0]).searchParams;
+  const c = (q.get('coordinate') || q.get('ll') || q.get('daddr') || '').match(/^(-?\d+\.\d+),\s*(-?\d+\.\d+)$/);
+  return c && { n: q.get('name') || q.get('q') || 'Ponto no mapa', d: q.get('address') || '', a: +c[1], o: +c[2] };
+}
+async function find() {
+  const text = $('q').value.trim(), id = ++asked;
+  if (text.length < 3) { lists(); return; }
+  $('quick').hidden = true;
+  rows('A procurar…', []);
+  try {
+    if (/https?:\/\//.test(text)) {
+      const p = apple(text) || await api('link', { text });
+      if (id !== asked) return;
+      $('q').value = p.search || '';
+      if (p.search) return find();
+      lists();
+      return open(p);
+    }
+    const l = await api('search?q=' + encodeURIComponent(text));
+    if (id === asked) { rows(l.length ? 'Resultados' : 'Não encontrei nada com esse nome', l); note(local = ''); }
+  } catch (e) { if (id === asked) { rows('', []); fail(e); } }
+}
+let typing = 0;
+$('q').oninput = () => { clearTimeout(typing); asked++; typing = setTimeout(find, 600); };
+$('q').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(typing); $('q').blur(); find(); } };
+
+// ---- acoes ----
+async function run(f) {
+  if (busy) return;
+  busy = true;
+  note(local = '');
+  try { await f(); } catch (e) { fail(e); } finally { busy = false; }
+}
+const start = p => run(async () => { await api('go', p); $('q').value = ''; asked++; await poll(); load().catch(() => {}); });
+function quick(p, which) {
+  if (p) return start(p);
+  note(local = 'Procura a morada, abre-a e toca em "Usar como ' + which + '".');
+  $('q').focus();
+}
+$('home').onclick = () => quick(places.home, 'casa');
+$('work').onclick = () => quick(places.work, 'trabalho');
+$('back').onclick = () => { note(local = ''); show('pick'); };
+$('go').onclick = () => start(chosen);
+$('stop').onclick = () => run(async () => { await api('stop', {}); await poll(); });
+for (const id of ['highways', 'tolls']) $(id).onchange = () => run(async () => {
+  places.highways = $('highways').checked; places.tolls = $('tolls').checked;
+  await api('options', { highways: places.highways, tolls: places.tolls });
+});
+const save = as => run(async () => {
+  await api('save', { ...chosen, as });
+  await load();
+  star();
+  if (as === 'home' || as === 'work') { $('q').value = ''; asked++; lists(); show('pick'); }
+});
+$('asHome').onclick = () => save('home');
+$('asWork').onclick = () => save('work');
+$('star').onclick = () => save(starred() ? 'forget' : 'favorite');
+$('login').onsubmit = e => { e.preventDefault(); code = $('code').value.trim(); note(''); boot(); };
+
+// ---- estado ----
+function draw(s) {
+  $('link').innerHTML = '';
+  const b = document.createElement('b');
+  b.textContent = s.board ? 'Placa ligada' : s.boardText;
+  if (!s.board) b.className = 'off';
+  $('link').append(b);
+  $('gps').textContent = (s.canLocate ? s.gps ? 'GPS pronto' : 'À procura de GPS' : 'Sem localização') + (s.battery >= 0 ? ' · ' + s.battery + '%' : '');
+  const text = local || s.problem || (s.canLocate ? '' : 'O Android não tem acesso à localização. Abre lá a app MotoNav e permite a localização sempre.');
+  note(text);
+  if (s.phase === 'idle') { if (view !== 'sheet') show('pick'); return; }
+  const n = s.nav, plan = s.phase === 'planning' || !n || !n.ready;
+  $('to').textContent = s.to || 'Navegação';
+  $('what').textContent = s.phase === 'planning' ? (s.gps ? 'A calcular a rota…' : 'À espera do GPS…') : plan ? 'A arrancar…'
+    : n.arrived ? 'Chegaste!' : n.rerouting ? 'A recalcular a rota…' : n.noGps ? 'Sem sinal de GPS' : n.label;
+  $('dist').hidden = $('stats').hidden = plan;
+  $('stop').textContent = s.phase === 'planning' ? 'Cancelar' : 'Terminar';
+  if (!plan) {
+    $('dist').textContent = far(n.distance);
+    $('eta').textContent = n.eta < 0 ? '--:--' : String(Math.floor(n.eta / 60)).padStart(2, '0') + ':' + String(n.eta % 60).padStart(2, '0');
+    $('left').textContent = time(n.time);
+    $('km').textContent = far(n.remaining);
+  }
+  if (view === 'sheet') chosen = null;
+  show('nav');
+}
+async function poll() {
+  clearTimeout(timer);
+  if (document.hidden || view === 'login') return;
+  try {
+    const s = await api('state');
+    if (fails) local = '';
+    fails = 0;
+    draw(s);
+  } catch (e) {
+    if (e.status) { fail(e); if (e.status === 401) return; } else if (++fails > 1) { fail(e); $('link').textContent = 'Sem ligação'; $('gps').textContent = ''; } // uma falha isolada nao interessa
+  }
+  clearTimeout(timer);
+  timer = setTimeout(poll, 1500);
+}
+document.onvisibilitychange = () => { if (!document.hidden) poll(); };
+
+async function boot() {
+  if (!code) { show('login'); return; }
+  try {
+    await load();
+    store.set('code', code);
+    if (location.hash !== '#' + code) history.replaceState(null, '', '#' + code); // o atalho do ecra principal leva o codigo
+    view = view === 'login' ? '' : view;
+    note(local = '');
+    await poll();
+    if (!view) show('pick');
+    shortcut();
+  } catch (e) {
+    fail(e);
+    if (e.status !== 401) { if (!view) $('top').hidden = true; setTimeout(boot, 3000); }
+  }
+}
+
+/** O endereco em numeros pode mudar; o nome nao. So o sugere se o iPhone o encontrar. */
+async function shortcut() {
+  if (navigator.standalone) return;
+  const tip = $('tip'), name = 'http://motonav.local:' + location.port + '/';
+  tip.hidden = false;
+  if (location.hostname === 'motonav.local') { tip.textContent = 'Para a próxima vez: Partilhar > Adicionar ao ecrã principal.'; return; }
+  tip.hidden = true;
+  try { await fetch(name, { mode: 'no-cors', cache: 'no-store' }); } catch { return; }
+  const a = document.createElement('a');
+  a.href = name + '#' + code;
+  a.textContent = 'Abre este endereço fixo';
+  tip.replaceChildren(a, ' e guarda-o em Partilhar > Adicionar ao ecrã principal. Da próxima vez não precisas do código QR.');
+  tip.hidden = false;
+}
+boot();
+</script>
+</body>
+</html>

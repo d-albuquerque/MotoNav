@@ -1,0 +1,43 @@
+name: MotoNav
+options:
+  bundleIdPrefix: pt.motonav
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.6"
+    CURRENT_PROJECT_VERSION: "2"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  MotoNav:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pt.motonav.app
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: MotoNav
+        CFBundleShortVersionString: "1.6"
+        CFBundleVersion: "2"
+        CFBundleDevelopmentRegion: pt
+        CFBundleLocalizations: [pt, en]
+        CFBundleURLTypes:
+          - CFBundleURLName: pt.motonav.app
+            CFBundleURLSchemes: [motonav]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [location, bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: "Para enviar a navegação ao ecrã da mota."
+        NSContactsUsageDescription: "Para mostrar na placa a foto de quem liga ou escreve."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Para a navegação continuar com o ecrã desligado, e arrancar quando escolhes Casa ou Trabalho na placa."
+        NSLocationWhenInUseUsageDescription: "Para calcular a rota e seguir a tua posição durante a navegação."
+schemes:
+  MotoNav:
+    build:
+      targets:
+        MotoNav: all
